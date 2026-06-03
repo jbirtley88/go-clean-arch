@@ -44,14 +44,14 @@ More at https://8thlight.com/blog/uncle-bob/2012/08/13/the-clean-architecture.ht
 
 This project has 4 Domain layer :
 
-- Models Layer
-- Repository Layer
-- Usecase Layer
-- Delivery Layer
+- Models Layer (`domain`)
+- Repository Layer (`internal/repository`)
+- Usecase Layer (`article/service`)
+- Delivery Layer (`internal/rest`)
 
 #### The diagram:
 
-![golang clean architecture](https://github.com/bxcodec/go-clean-arch/raw/master/clean-arch.png)
+![golang clean architecture](clean-arch.png)
 
 The original explanation about this project's structure can read from this medium's post : https://medium.com/@imantumorang/golang-clean-archithecture-efd6d7c43047.
 It may be different already, but the concept still the same in application level, also you can see the change log from v1 to current version in Master.
