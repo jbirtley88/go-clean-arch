@@ -10,6 +10,7 @@ type Article struct {
 	Title     string    `json:"title" validate:"required"`
 	Content   string    `json:"content" validate:"required"`
 	Author    Author    `json:"author"`
+	LikeCount int64     `json:"like_count"`
 	UpdatedAt time.Time `json:"updated_at"`
 	CreatedAt time.Time `json:"created_at"`
 }
