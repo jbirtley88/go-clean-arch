@@ -36,7 +36,7 @@ func TestFetchArticle(t *testing.T) {
 		AddRow(mockArticles[1].ID, mockArticles[1].Title, mockArticles[1].Content,
 			mockArticles[1].Author.ID, mockArticles[1].UpdatedAt, mockArticles[1].CreatedAt, int64(0))
 
-	query := `SELECT a\.id,a\.title,a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.created_at > \? GROUP BY a\.id ORDER BY a\.created_at LIMIT \? `
+	query := `SELECT a\.id, a\.title, a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.created_at > \? GROUP BY a\.id ORDER BY a\.created_at LIMIT \?`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
@@ -57,7 +57,7 @@ func TestGetArticleByID(t *testing.T) {
 	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
 		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now(), int64(0))
 
-	query := `SELECT a\.id,a\.title,a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.ID = \? GROUP BY a\.id`
+	query := `SELECT a\.id, a\.title, a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.ID = \? GROUP BY a\.id`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
@@ -105,7 +105,7 @@ func TestGetArticleByTitle(t *testing.T) {
 	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
 		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now(), int64(0))
 
-	query := `SELECT a\.id,a\.title,a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.title = \? GROUP BY a\.id`
+	query := `SELECT a\.id, a\.title, a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.title = \? GROUP BY a\.id`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
