@@ -30,13 +30,13 @@ func TestFetchArticle(t *testing.T) {
 		},
 	}
 
-	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at"}).
+	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
 		AddRow(mockArticles[0].ID, mockArticles[0].Title, mockArticles[0].Content,
-			mockArticles[0].Author.ID, mockArticles[0].UpdatedAt, mockArticles[0].CreatedAt).
+			mockArticles[0].Author.ID, mockArticles[0].UpdatedAt, mockArticles[0].CreatedAt, int64(0)).
 		AddRow(mockArticles[1].ID, mockArticles[1].Title, mockArticles[1].Content,
-			mockArticles[1].Author.ID, mockArticles[1].UpdatedAt, mockArticles[1].CreatedAt)
+			mockArticles[1].Author.ID, mockArticles[1].UpdatedAt, mockArticles[1].CreatedAt, int64(0))
 
-	query := "SELECT id,title,content, author_id, updated_at, created_at FROM article WHERE created_at > \\? ORDER BY created_at LIMIT \\?"
+	query := `SELECT a\.id, a\.title, a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.created_at > \? GROUP BY a\.id ORDER BY a\.created_at LIMIT \?`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
@@ -54,10 +54,10 @@ func TestGetArticleByID(t *testing.T) {
 		t.Fatalf("an error '%s' was not expected when opening a stub database connection", err)
 	}
 
-	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at"}).
-		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now())
+	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
+		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now(), int64(0))
 
-	query := "SELECT id,title,content, author_id, updated_at, created_at FROM article WHERE ID = \\?"
+	query := `SELECT a\.id, a\.title, a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.ID = \? GROUP BY a\.id`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
@@ -102,10 +102,10 @@ func TestGetArticleByTitle(t *testing.T) {
 		t.Fatalf("an error '%s' was not expected when opening a stub database connection", err)
 	}
 
-	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at"}).
-		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now())
+	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
+		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now(), int64(0))
 
-	query := "SELECT id,title,content, author_id, updated_at, created_at FROM article WHERE title = \\?"
+	query := `SELECT a\.id, a\.title, a\.content, a\.author_id, a\.updated_at, a\.created_at, COUNT\(al\.id\) AS like_count FROM article a LEFT JOIN article_like al ON al\.article_id = a\.id WHERE a\.title = \? GROUP BY a\.id`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)

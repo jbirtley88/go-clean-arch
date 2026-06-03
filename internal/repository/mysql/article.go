@@ -45,6 +45,7 @@ func (m *ArticleRepository) fetch(ctx context.Context, query string, args ...int
 			&authorID,
 			&t.UpdatedAt,
 			&t.CreatedAt,
+			&t.LikeCount,
 		)
 
 		if err != nil {
@@ -61,8 +62,19 @@ func (m *ArticleRepository) fetch(ctx context.Context, query string, args ...int
 }
 
 func (m *ArticleRepository) Fetch(ctx context.Context, cursor string, num int64) (res []domain.Article, nextCursor string, err error) {
-	query := `SELECT id,title,content, author_id, updated_at, created_at
-  						FROM article WHERE created_at > ? ORDER BY created_at LIMIT ? `
+	query := `SELECT
+    a.id, a.title, a.content, a.author_id, a.updated_at, a.created_at,
+    COUNT(al.id) AS like_count
+FROM
+    article a
+    LEFT JOIN article_like al ON al.article_id = a.id
+WHERE
+    a.created_at > ?
+GROUP BY
+    a.id
+ORDER BY
+    a.created_at
+LIMIT ?`
 
 	decodedCursor, err := repository.DecodeCursor(cursor)
 	if err != nil && cursor != "" {
@@ -81,8 +93,16 @@ func (m *ArticleRepository) Fetch(ctx context.Context, cursor string, num int64)
 	return
 }
 func (m *ArticleRepository) GetByID(ctx context.Context, id int64) (res domain.Article, err error) {
-	query := `SELECT id,title,content, author_id, updated_at, created_at
-  						FROM article WHERE ID = ?`
+	query := `SELECT
+    a.id, a.title, a.content, a.author_id, a.updated_at, a.created_at,
+    COUNT(al.id) AS like_count
+FROM
+    article a
+    LEFT JOIN article_like al ON al.article_id = a.id
+WHERE
+    a.ID = ?
+GROUP BY
+    a.id`
 
 	list, err := m.fetch(ctx, query, id)
 	if err != nil {
@@ -99,8 +119,16 @@ func (m *ArticleRepository) GetByID(ctx context.Context, id int64) (res domain.A
 }
 
 func (m *ArticleRepository) GetByTitle(ctx context.Context, title string) (res domain.Article, err error) {
-	query := `SELECT id,title,content, author_id, updated_at, created_at
-  						FROM article WHERE title = ?`
+	query := `SELECT
+    a.id, a.title, a.content, a.author_id, a.updated_at, a.created_at,
+    COUNT(al.id) AS like_count
+FROM
+    article a
+    LEFT JOIN article_like al ON al.article_id = a.id
+WHERE
+    a.title = ?
+GROUP BY
+    a.id`
 
 	list, err := m.fetch(ctx, query, title)
 	if err != nil {

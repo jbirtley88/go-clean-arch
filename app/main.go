@@ -15,6 +15,7 @@ import (
 	mysqlRepo "github.com/bxcodec/go-clean-arch/internal/repository/mysql"
 
 	"github.com/bxcodec/go-clean-arch/article"
+	"github.com/bxcodec/go-clean-arch/like"
 	"github.com/bxcodec/go-clean-arch/internal/rest"
 	"github.com/bxcodec/go-clean-arch/internal/rest/middleware"
 	"github.com/joho/godotenv"
@@ -79,6 +80,10 @@ func main() {
 	// Build service Layer
 	svc := article.NewService(articleRepo, authorRepo)
 	rest.NewArticleHandler(e, svc)
+
+	likeRepo := mysqlRepo.NewLikeRepository(dbConn)
+	likeSvc := like.NewService(likeRepo)
+	rest.NewLikeHandler(e, likeSvc)
 
 	// Start Server
 	address := os.Getenv("SERVER_ADDRESS")
