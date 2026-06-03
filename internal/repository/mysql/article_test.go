@@ -22,21 +22,21 @@ func TestFetchArticle(t *testing.T) {
 	mockArticles := []domain.Article{
 		{
 			ID: 1, Title: "title 1", Content: "content 1",
-			Author: domain.Author{ID: 1}, UpdatedAt: time.Now(), CreatedAt: time.Now(),
+			Author: domain.Author{ID: 1}, UpdatedAt: time.Now(), CreatedAt: time.Now(), LikeCount: 3,
 		},
 		{
 			ID: 2, Title: "title 2", Content: "content 2",
-			Author: domain.Author{ID: 1}, UpdatedAt: time.Now(), CreatedAt: time.Now(),
+			Author: domain.Author{ID: 1}, UpdatedAt: time.Now(), CreatedAt: time.Now(), LikeCount: 0,
 		},
 	}
 
-	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at"}).
+	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
 		AddRow(mockArticles[0].ID, mockArticles[0].Title, mockArticles[0].Content,
-			mockArticles[0].Author.ID, mockArticles[0].UpdatedAt, mockArticles[0].CreatedAt).
+			mockArticles[0].Author.ID, mockArticles[0].UpdatedAt, mockArticles[0].CreatedAt, mockArticles[0].LikeCount).
 		AddRow(mockArticles[1].ID, mockArticles[1].Title, mockArticles[1].Content,
-			mockArticles[1].Author.ID, mockArticles[1].UpdatedAt, mockArticles[1].CreatedAt)
+			mockArticles[1].Author.ID, mockArticles[1].UpdatedAt, mockArticles[1].CreatedAt, mockArticles[1].LikeCount)
 
-	query := "SELECT id,title,content, author_id, updated_at, created_at FROM article WHERE created_at > \\? ORDER BY created_at LIMIT \\?"
+	query := `SELECT\s+a\.id,\s+a\.title,\s+a\.content,\s+a\.author_id,\s+a\.updated_at,\s+a\.created_at,\s+\(SELECT COUNT\(\*\) FROM article_like al WHERE al\.article_id = a\.id\) AS like_count\s+FROM\s+article a\s+WHERE\s+a\.created_at > \?\s+ORDER BY a\.created_at\s+LIMIT \?`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
@@ -46,6 +46,7 @@ func TestFetchArticle(t *testing.T) {
 	assert.NotEmpty(t, nextCursor)
 	assert.NoError(t, err)
 	assert.Len(t, list, 2)
+	assert.Equal(t, int64(3), list[0].LikeCount)
 }
 
 func TestGetArticleByID(t *testing.T) {
@@ -54,18 +55,18 @@ func TestGetArticleByID(t *testing.T) {
 		t.Fatalf("an error '%s' was not expected when opening a stub database connection", err)
 	}
 
-	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at"}).
-		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now())
+	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
+		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now(), 5)
 
-	query := "SELECT id,title,content, author_id, updated_at, created_at FROM article WHERE ID = \\?"
+	query := `SELECT a\.id,a\.title,a\.content, a\.author_id, a\.updated_at, a\.created_at, \(SELECT COUNT\(\*\) FROM article_like al WHERE al\.article_id = a\.id\) AS like_count FROM article a WHERE a\.id = \?`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
 
-	num := int64(5)
-	anArticle, err := a.GetByID(context.TODO(), num)
+	anArticle, err := a.GetByID(context.TODO(), int64(1))
 	assert.NoError(t, err)
 	assert.NotNil(t, anArticle)
+	assert.Equal(t, int64(5), anArticle.LikeCount)
 }
 
 func TestStoreArticle(t *testing.T) {
@@ -102,16 +103,15 @@ func TestGetArticleByTitle(t *testing.T) {
 		t.Fatalf("an error '%s' was not expected when opening a stub database connection", err)
 	}
 
-	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at"}).
-		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now())
+	rows := sqlmock.NewRows([]string{"id", "title", "content", "author_id", "updated_at", "created_at", "like_count"}).
+		AddRow(1, "title 1", "Content 1", 1, time.Now(), time.Now(), 0)
 
-	query := "SELECT id,title,content, author_id, updated_at, created_at FROM article WHERE title = \\?"
+	query := `SELECT a\.id,a\.title,a\.content, a\.author_id, a\.updated_at, a\.created_at, \(SELECT COUNT\(\*\) FROM article_like al WHERE al\.article_id = a\.id\) AS like_count FROM article a WHERE a\.title = \?`
 
 	mock.ExpectQuery(query).WillReturnRows(rows)
 	a := articleMysqlRepo.NewArticleRepository(db)
 
-	title := "title 1"
-	anArticle, err := a.GetByTitle(context.TODO(), title)
+	anArticle, err := a.GetByTitle(context.TODO(), "title 1")
 	assert.NoError(t, err)
 	assert.NotNil(t, anArticle)
 }
